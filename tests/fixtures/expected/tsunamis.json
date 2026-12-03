@@ -1,0 +1,27 @@
+[
+ {
+  "kind": "tsunami",
+  "key": "552:synthetic-552-001",
+  "time": "2026/11/19 06:44:00",
+  "cancelled": false,
+  "grade": "Watch",
+  "areas": [
+   {
+    "name": "宮崎県沿岸",
+    "grade": "Watch",
+    "maxHeightLabel": "1m",
+    "maxHeightValue": 1,
+    "arrivalLabel": "07:10",
+    "firstHeightCondition": null
+   },
+   {
+    "name": "鹿児島県東部",
+    "grade": "Watch",
+    "maxHeightLabel": "1m",
+    "maxHeightValue": 1,
+    "arrivalLabel": "07:20",
+    "firstHeightCondition": "第1波の到達を確認"
+   }
+  ]
+ }
+]

@@ -1,0 +1,155 @@
+[
+ {
+  "kind": "quake",
+  "key": "551:2026/11/19 06:41:00|@32.3,130.4",
+  "telegramId": "6afe1c21719739069125462f",
+  "time": "2026/11/19 06:41:00",
+  "announcedTime": "2026/11/19 06:44:00",
+  "originTime": "2026/11/19 06:41:00",
+  "hypocenter": "熊本県天草・芦北地方",
+  "magnitude": 2.8,
+  "depthKm": 10,
+  "maxScale": 20,
+  "tsunamiKind": "None",
+  "tsunamiText": null,
+  "foreign": false,
+  "issueType": "DetailScale",
+  "issueCorrect": "None",
+  "lat": 32.3,
+  "lon": 130.4,
+  "topPoint": "球磨村渡",
+  "topPointIsArea": false,
+  "prefScales": [
+   {
+    "pref": "熊本県",
+    "scale": 20
+   }
+  ],
+  "points": [
+   {
+    "pref": "熊本県",
+    "name": "球磨村渡",
+    "scale": 20,
+    "isArea": false
+   },
+   {
+    "pref": "熊本県",
+    "name": "水俣市牧ノ内",
+    "scale": 10,
+    "isArea": false
+   },
+   {
+    "pref": "熊本県",
+    "name": "水俣市陣内",
+    "scale": 10,
+    "isArea": false
+   },
+   {
+    "pref": "熊本県",
+    "name": "芦北町芦北",
+    "scale": 10,
+    "isArea": false
+   },
+   {
+    "pref": "熊本県",
+    "name": "芦北町田浦町",
+    "scale": 10,
+    "isArea": false
+   }
+  ]
+ },
+ {
+  "kind": "quake",
+  "key": "551:2026/11/19 06:16:00|@32.3,130.4",
+  "telegramId": "6afe164b719739069125462e",
+  "time": "2026/11/19 06:16:00",
+  "announcedTime": "2026/11/19 06:19:06",
+  "originTime": "2026/11/19 06:16:00",
+  "hypocenter": "熊本県天草・芦北地方",
+  "magnitude": 2.4,
+  "depthKm": 10,
+  "maxScale": 10,
+  "tsunamiKind": "None",
+  "tsunamiText": null,
+  "foreign": false,
+  "issueType": "DetailScale",
+  "issueCorrect": "None",
+  "lat": 32.3,
+  "lon": 130.4,
+  "topPoint": "球磨村渡",
+  "topPointIsArea": false,
+  "prefScales": [
+   {
+    "pref": "熊本県",
+    "scale": 10
+   }
+  ],
+  "points": [
+   {
+    "pref": "熊本県",
+    "name": "球磨村渡",
+    "scale": 10,
+    "isArea": false
+   },
+   {
+    "pref": "熊本県",
+    "name": "水俣市牧ノ内",
+    "scale": 10,
+    "isArea": false
+   }
+  ]
+ },
+ {
+  "kind": "quake",
+  "key": "551:2026/11/19 05:25:00|@32.3,130.5",
+  "telegramId": "6afe0a38719739069125462d",
+  "time": "2026/11/19 05:25:00",
+  "announcedTime": "2026/11/19 05:27:35",
+  "originTime": "2026/11/19 05:25:00",
+  "hypocenter": "熊本県天草・芦北地方",
+  "magnitude": 2.8,
+  "depthKm": 10,
+  "maxScale": 10,
+  "tsunamiKind": "None",
+  "tsunamiText": null,
+  "foreign": false,
+  "issueType": "DetailScale",
+  "issueCorrect": "None",
+  "lat": 32.3,
+  "lon": 130.5,
+  "topPoint": "球磨村渡",
+  "topPointIsArea": false,
+  "prefScales": [
+   {
+    "pref": "熊本県",
+    "scale": 10
+   }
+  ],
+  "points": [
+   {
+    "pref": "熊本県",
+    "name": "球磨村渡",
+    "scale": 10,
+    "isArea": false
+   },
+   {
+    "pref": "熊本県",
+    "name": "水俣市牧ノ内",
+    "scale": 10,
+    "isArea": false
+   },
+   {
+    "pref": "熊本県",
+    "name": "水俣市陣内",
+    "scale": 10,
+    "isArea": false
+   },
+   {
+    "pref": "熊本県",
+    "name": "芦北町芦北",
+    "scale": 10,
+    "isArea": false
+   }
+  ]
+ }
+]
