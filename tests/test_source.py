@@ -123,6 +123,15 @@ class FetchP2pHistoryTest(unittest.TestCase):
         self.assertEqual(len(drafts), 2)
         self.assertTrue(all(d.kind == "eew" for d in drafts))
 
+    def test_9611は感知情報の下書きを返す(self):
+        seen: list[str] = []
+        drafts = fetch_p2p_history(
+            9611, 20, fetch_once=self._stub(fixture("p2p-9611.json"), seen), sleep=_no_sleep
+        )
+        self.assertEqual(len(drafts), 1)
+        self.assertEqual(drafts[0].kind, "userquake")
+        self.assertEqual(seen[0], "https://api.p2pquake.net/v2/history?codes=9611&limit=20")
+
     def test_形式の壊れた履歴は例外になる(self):
         seen: list[str] = []
         with self.assertRaises(ValueError):

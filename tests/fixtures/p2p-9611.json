@@ -1,0 +1,49 @@
+[
+  {
+    "area_confidences": {
+      "250": {
+        "confidence": 0.0006536184123773905,
+        "count": 2,
+        "display": "E"
+      },
+      "900": {
+        "confidence": -1,
+        "count": 1,
+        "display": "F"
+      }
+    },
+    "code": 9611,
+    "confidence": 0,
+    "count": 3,
+    "id": "6b16bea4c079e4fe7bde8750",
+    "started_at": "2026/12/07 23:11:38.641",
+    "time": "2026/12/07 23:11:48.906",
+    "updated_at": "2026/12/07 23:11:48.807",
+    "user-agent": "userquake-aggregator 20260612",
+    "ver": "20260612"
+  },
+  {
+    "area_confidences": {},
+    "code": 9611,
+    "confidence": 0,
+    "count": 2,
+    "id": "6b16bea3c079e4fe7bde874f",
+    "started_at": "2026/12/07 23:11:38.641",
+    "time": "2026/12/07 23:11:47.281",
+    "updated_at": "2026/12/07 23:11:47.174",
+    "user-agent": "userquake-aggregator 20260612",
+    "ver": "20260612"
+  },
+  {
+    "area_confidences": {},
+    "code": 9611,
+    "confidence": 0,
+    "count": 1,
+    "id": "6b16be9ac079e4fe7bde874e",
+    "started_at": "2026/12/07 23:11:38.641",
+    "time": "2026/12/07 23:11:38.742",
+    "updated_at": "2026/12/07 23:11:38.641",
+    "user-agent": "userquake-aggregator 20260612",
+    "ver": "20260612"
+  }
+]

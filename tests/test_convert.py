@@ -10,7 +10,8 @@ import json
 import unittest
 from pathlib import Path
 
-from aegis_lib_p2p import parse_eews, parse_quakes, parse_tsunamis
+from aegis_lib_p2p import parse_eews, parse_quakes, parse_tsunamis, parse_userquake_evaluations
+from aegis_lib_p2p.areas import USERQUAKE_AREA_NAMES, userquake_area_name
 
 _FIXTURES = Path(__file__).parent / "fixtures"
 
@@ -189,6 +190,71 @@ class EewConversionTest(unittest.TestCase):
         eew = parse_eews(raw)[0]
         self.assertIsNone(eew.event_id)
         self.assertEqual(eew.base_key, "eew-2026/11/19 02:22:25@32.3,130.5")
+
+
+class UserquakeConversionTest(unittest.TestCase):
+    def test_実フィクスチャのエピソードを最新報へ統合する(self):
+        # 📌 実 API 捕捉 (2026/12/07 23:11 開始、3報 count 1→2→3)
+        drafts = parse_userquake_evaluations(fixture("p2p-9611.json"))
+        self.assertEqual(len(drafts), 1)
+        d = drafts[0]
+        self.assertEqual(d.kind, "userquake")
+        # 🌍 同一視キーは started_at 由来 (個別 id は更新ごとに変わる)
+        self.assertEqual(d.key, "9611:2026/12/07 23:11:38.641")
+        self.assertEqual(d.started_at, "2026/12/07 23:11:38.641")
+        self.assertEqual(d.episode_updated_at, "2026/12/07 23:11:48.807")
+        # 📌 最新報の値 (count 3) が採用される
+        self.assertEqual(d.count, 3)
+        self.assertEqual(d.confidence, 0)
+        self.assertEqual(len(d.areas), 2)
+        # 📳 count 降順: 250 (count 2) → 900 (count 1)
+        self.assertEqual([a.area_code for a in d.areas], [250, 900])
+        tokyo = d.areas[0]
+        self.assertEqual(tokyo.area_name, "東京")
+        self.assertEqual(tokyo.count, 2)
+        self.assertEqual(tokyo.confidence, 0.0006536184123773905)
+        self.assertEqual(tokyo.display, "E")
+        unset = d.areas[1]
+        self.assertEqual(unset.area_name, "地域未設定")
+        # 📌 -1 センチネルは null へ正規化される
+        self.assertIsNone(unset.confidence)
+        self.assertEqual(unset.display, "F")
+
+    def test_地域表に無いコードは名前が_null_になる(self):
+        data = [
+            {
+                "started_at": "2026/12/08 00:00:00.000",
+                "updated_at": "2026/12/08 00:00:01.000",
+                "time": "2026/12/08 00:00:01.000",
+                "confidence": 0.5,
+                "count": 1,
+                "area_confidences": {"9999": {"confidence": 0.5, "count": 1, "display": "A"}},
+            }
+        ]
+        [d] = parse_userquake_evaluations(data)
+        self.assertEqual(d.areas[0].area_code, 9999)
+        self.assertIsNone(d.areas[0].area_name)
+
+    def test_不正な入力は空配列でなく例外になる(self):
+        with self.assertRaises(ValueError):
+            parse_userquake_evaluations(None)
+        with self.assertRaises(ValueError):
+            parse_userquake_evaluations({})
+        with self.assertRaises(ValueError):
+            parse_userquake_evaluations([{"foo": 1}])
+        self.assertEqual(parse_userquake_evaluations([]), [])
+
+
+class UserquakeAreaMasterTest(unittest.TestCase):
+    def test_地域マスターは公式_csv_の369件(self):
+        # 📌 典拠: p2pquake/epsp-specifications の epsp-area.csv (2026-12-08 取得)
+        self.assertEqual(len(USERQUAKE_AREA_NAMES), 369)
+        self.assertEqual(userquake_area_name(250), "東京")
+        self.assertEqual(userquake_area_name(10), "北海道 石狩")
+        self.assertEqual(userquake_area_name(125), "宮城南部")
+        self.assertEqual(userquake_area_name(900), "地域未設定")
+        self.assertEqual(userquake_area_name(905), "日本以外")
+        self.assertIsNone(userquake_area_name(9999))
 
 
 if __name__ == "__main__":
