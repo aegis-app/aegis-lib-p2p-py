@@ -1,4 +1,4 @@
-"""P2P地震情報の変換 (551 / 552 / 556) (Python 版)。
+"""P2P地震情報の変換 (551 / 552 / 556 / 9611) (Python 版)。
 
 Node 版 aegis-lib-p2p の convert の移植。P2P地震情報 API の
 履歴データ (JSON) を共通フォーマットへ変換する。規則は Node 版
@@ -7,6 +7,7 @@ Node 版 aegis-lib-p2p の convert の移植。P2P地震情報 API の
   551 = 地震情報 (国外地震は issue.type="Foreign")
   552 = 津波予報
   556 = 緊急地震速報 (警報)
+  9611 = 地震感知情報 (ユーザ報告の集計評価。計器観測ではない)
   ※ 554 は「緊急地震速報 発表検出」のみで中身を持たないため使わない。
 
 📌 Node 版との表現差 (意図的に残すもの。README にも明記):
@@ -31,6 +32,7 @@ from aegis_lib_core import (
     rounded_coord_key,
 )
 
+from .areas import userquake_area_name
 from .types import (
     EewAreaArrival,
     EewAreaScale,
@@ -40,6 +42,8 @@ from .types import (
     QuakePrefScale,
     TsunamiArea,
     TsunamiDraft,
+    UserquakeArea,
+    UserquakeDraft,
     normalize_tsunami_grade,
     normalize_tsunami_kind,
 )
@@ -464,3 +468,88 @@ def parse_eews(data: object) -> list[EewDraft]:
     if len(data) > 0 and len(out) == 0:
         raise ValueError("P2P 556 の応答に解釈できる電文が1件もありません (形式変更の疑い)")
     return out
+
+
+# ------------------------------------------
+# 👥 地震感知情報 (9611)
+# ------------------------------------------
+def _userquake_areas(item: object) -> list[UserquakeArea]:
+    raw = _get(item, "area_confidences")
+    areas: list[UserquakeArea] = []
+    for code_key, entry in raw.items() if isinstance(raw, dict) else []:
+        try:
+            code = int(code_key)
+        except (TypeError, ValueError):
+            continue  # 数値化できない地域キーは採用しない
+        if not isinstance(entry, dict):
+            continue
+        count_raw = num_or_null(entry.get("count"))
+        conf_raw = num_or_null(entry.get("confidence"))
+        display = entry.get("display")
+        areas.append(
+            UserquakeArea(
+                area_code=code,
+                area_name=userquake_area_name(code),
+                count=math.trunc(count_raw) if count_raw is not None else 0,
+                # 📌 -1 は地域別の「判定不能」センチネルのため None へ正規化する
+                confidence=None if conf_raw is None or conf_raw == -1 else conf_raw,
+                display=display if isinstance(display, str) else "",
+            )
+        )
+    # 📳 count 降順、同数は地域コード昇順 (決定的な並びにする)
+    areas.sort(key=lambda a: (-a.count, a.area_code))
+    return areas
+
+
+def parse_userquake_evaluations(data: object) -> list[UserquakeDraft]:
+    """P2P 9611 (地震感知情報の解析結果) をエピソード単位の下書きへ変換する。
+
+    同一 started_at の更新報は最新 (updated_at 最大) の1件に統合する。
+    変換器は全エピソードを下書きとして返し、発火ゲート
+    (confidence / count の閾値) はハブ側の責務とする。
+
+    🛡️ 構造の番人 (判断記録 37): 最上位が配列でない応答や、レコードが
+    1件も解釈できない応答は、形式変更として例外にする。
+    """
+    if not isinstance(data, list):
+        raise ValueError("P2P 9611 の応答が配列ではありません (形式変更の疑い)")
+    latest: dict[str, dict] = {}
+    parsed = 0
+    for item in data:
+        if not isinstance(item, dict):
+            continue
+        started_at = _non_empty_string(item.get("started_at"))
+        if started_at is None:
+            continue
+        parsed += 1
+        prev = latest.get(started_at)
+        # 🕐 P2P 表記は辞書順 = 時刻順。updated_at、同点では time の新しい方を採る
+        if prev is None or (
+            _str_or_empty(item.get("updated_at")), _str_or_empty(item.get("time"))
+        ) >= (
+            _str_or_empty(prev.get("updated_at")),
+            _str_or_empty(prev.get("time")),
+        ):
+            latest[started_at] = item
+    if len(data) > 0 and parsed == 0:
+        raise ValueError("P2P 9611 の応答に解釈できる電文が1件もありません (形式変更の疑い)")
+    drafts: list[UserquakeDraft] = []
+    for started_at, item in latest.items():
+        conf_raw = num_or_null(item.get("confidence"))
+        count_raw = num_or_null(item.get("count"))
+        drafts.append(
+            UserquakeDraft(
+                kind="userquake",
+                key=f"9611:{started_at}",
+                started_at=started_at,
+                episode_updated_at=_str_or_empty(item.get("updated_at")),
+                confidence=conf_raw if conf_raw is not None else 0,
+                count=math.trunc(count_raw) if count_raw is not None else 0,
+                areas=_userquake_areas(item),
+            )
+        )
+    # 🕐 エピソード開始時刻の降順 (安定ソート)
+    drafts.sort(
+        key=cmp_to_key(lambda a, b: 1 if a.started_at < b.started_at else -1 if a.started_at > b.started_at else 0)
+    )
+    return drafts

@@ -1,10 +1,11 @@
-"""P2P地震情報 API の取り込み (551 / 552 / 556) (Python 版)。
+"""P2P地震情報 API の取り込み (551 / 552 / 556 / 9611) (Python 版)。
 
 📌 P2P 履歴 API をポーリングし、変換器 (convert) で共通
 フォーマットの下書きへ変換する。本モジュールは取得 (リトライ
 つき fetch) だけを担い、変換規則は変換器側に一本化する。
 API: https://api.p2pquake.net/v2/history?codes=<code>&limit=<n>
   551 = 地震情報 / 552 = 津波予報 / 556 = 緊急地震速報（警報）
+  9611 = 地震感知情報 (ユーザ報告の集計評価)
   ※ 554 は「緊急地震速報 発表検出」のみで中身を持たないため使わない。
 
 📌 リトライつき取得 (fetch_json_with_retry / HttpError) の正の
@@ -25,14 +26,14 @@ from typing import Callable, Union
 
 from aegis_lib_core import USER_AGENT
 
-from .convert import parse_eews, parse_quakes, parse_tsunamis
-from .types import EewDraft, QuakeDraft, TsunamiDraft
+from .convert import parse_eews, parse_quakes, parse_tsunamis, parse_userquake_evaluations
+from .types import EewDraft, QuakeDraft, TsunamiDraft, UserquakeDraft
 
 # 🌐 P2P 履歴 API のベース URL
 P2P_HISTORY_URL = "https://api.p2pquake.net/v2/history"
 
 # 📥 P2P 経路が生成する下書きの判別共用体 (Node 版 P2pDraft 相当)
-P2pDraft = Union[QuakeDraft, TsunamiDraft, EewDraft]
+P2pDraft = Union[QuakeDraft, TsunamiDraft, EewDraft, UserquakeDraft]
 
 
 # ------------------------------------------
@@ -117,7 +118,7 @@ def fetch_p2p_history(
     取りこぼしを減らすために使う (ハブ側が満杯時に2ページ目まで
     広げる)。
     """
-    if code not in (551, 552, 556):
+    if code not in (551, 552, 556, 9611):
         raise ValueError(f"未対応の P2P コードです: {code}")
     offset_part = f"&offset={int(offset)}" if offset > 0 else ""
     data = fetch_json_with_retry(
@@ -129,4 +130,6 @@ def fetch_p2p_history(
         return parse_quakes(data)
     if code == 552:
         return parse_tsunamis(data)
+    if code == 9611:
+        return parse_userquake_evaluations(data)
     return parse_eews(data)

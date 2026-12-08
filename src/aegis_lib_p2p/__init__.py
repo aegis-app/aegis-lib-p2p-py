@@ -7,7 +7,8 @@ P2P 経路は履歴 API のポーリングのみで WebSocket は持たない
 (ハブでも P2P は HTTP 取り込みのみ)。
 """
 
-from .convert import parse_eews, parse_quakes, parse_tsunamis
+from .areas import USERQUAKE_AREA_NAMES, userquake_area_name
+from .convert import parse_eews, parse_quakes, parse_tsunamis, parse_userquake_evaluations
 from .p2p_time import format_p2p_time, parse_p2p_time
 from .source import (
     P2P_HISTORY_URL,
@@ -34,6 +35,9 @@ from .types import (
     TsunamiDraft,
     TsunamiEvent,
     TsunamiObservation,
+    UserquakeArea,
+    UserquakeDraft,
+    UserquakeEvent,
     normalize_tsunami_grade,
     normalize_tsunami_kind,
 )
@@ -41,6 +45,7 @@ from .types import (
 __all__ = [
     "P2P_HISTORY_URL",
     "TSUNAMI_GRADES",
+    "USERQUAKE_AREA_NAMES",
     "TSUNAMI_KINDS",
     "EewAreaArrival",
     "EewAreaScale",
@@ -59,6 +64,9 @@ __all__ = [
     "TsunamiDraft",
     "TsunamiEvent",
     "TsunamiObservation",
+    "UserquakeArea",
+    "UserquakeDraft",
+    "UserquakeEvent",
     "fetch_json_with_retry",
     "fetch_p2p_history",
     "format_p2p_time",
@@ -68,6 +76,8 @@ __all__ = [
     "parse_p2p_time",
     "parse_quakes",
     "parse_tsunamis",
+    "parse_userquake_evaluations",
+    "userquake_area_name",
 ]
 
-__version__ = "0.1.1"
+__version__ = "0.2.0"

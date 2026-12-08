@@ -503,3 +503,96 @@ class TsunamiEvent(TsunamiDraft):
             "updatedAt": self.updated_at,
         }
         return d
+
+
+@dataclass
+class UserquakeArea:
+    """地震感知情報 (9611) の地域ごとの集計。"""
+
+    # 🌍 P2P 地域コード (EPSP 体系。例 250)
+    area_code: int
+    # 🌍 地域名。地域コード表で引けない場合は None (コードは保持する)
+    area_name: str | None
+    count: int
+    # 📌 地域別の信頼度。-1 (判定不能センチネル) は None へ正規化済み
+    confidence: float | None
+    # 📌 P2P の表示ランク (A〜F)。生値を保持し、文言は表示側で引く
+    display: str
+
+    def to_dict(self) -> dict:
+        return {
+            "areaCode": self.area_code,
+            "areaName": self.area_name,
+            "count": self.count,
+            "confidence": self.confidence,
+            "display": self.display,
+        }
+
+
+@dataclass
+class UserquakeDraft:
+    """地震感知情報イベントの下書き (封筒を除いたもの。Node 版 UserquakeDraft 相当)。
+
+    📌 matched_quake_key はハブ側の試験評価用フィールドで、
+    下書きには含めない (イベント側だけが持つ)。
+    """
+
+    kind: Literal["userquake"]
+    # 🌍 同一視キー ("9611:<エピソード開始時刻>")。9611 の個別 id は
+    # 更新ごとに変わるため使わない
+    key: str
+    # 🕐 エピソード開始時刻 (P2P 表記を保持)
+    started_at: str
+    # 🕐 P2P 側のエピソード更新時刻 (updated_at、P2P 表記)
+    episode_updated_at: str
+    # 📌 エピソード全体の信頼度 0..1
+    confidence: float
+    # 📌 報告総数
+    count: int
+    # 📳 地域ごとの集計 (count 降順、同数はコード昇順)
+    areas: list[UserquakeArea] = field(default_factory=list)
+
+    def to_dict(self) -> dict:
+        """Node 版のオブジェクトと同一形状 (camelCase) の辞書。"""
+        return {
+            "kind": self.kind,
+            "key": self.key,
+            "startedAt": self.started_at,
+            "episodeUpdatedAt": self.episode_updated_at,
+            "confidence": self.confidence,
+            "count": self.count,
+            "areas": [a.to_dict() for a in self.areas],
+        }
+
+
+@dataclass
+class UserquakeEvent(UserquakeDraft):
+    """地震感知情報イベント (封筒つき。Node 版 UserquakeEvent 相当)。
+
+    matched_quake_key はハブが取り込み時に突合する評価専用
+    フィールド (表示には使わない)。ライブラリの下書きからは
+    生まれず、既定は None。
+    """
+
+    id: str = ""
+    source: str = ""
+    sources: tuple[str, ...] = ()
+    received_at: str = ""
+    updated_at: str = ""
+    # 🔍 突合した地震イベント (551 由来) の同一視キー。無ければ None
+    matched_quake_key: str | None = None
+
+    def to_dict(self) -> dict:
+        base = super().to_dict()
+        d: dict = {
+            "kind": base["kind"],
+            "id": self.id,
+            "key": base["key"],
+            "source": self.source,
+            "sources": list(self.sources),
+            **{k: v for k, v in base.items() if k not in ("kind", "key")},
+            "matchedQuakeKey": self.matched_quake_key,
+            "receivedAt": self.received_at,
+            "updatedAt": self.updated_at,
+        }
+        return d

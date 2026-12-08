@@ -13,6 +13,13 @@ Node 版 `aegis-lib-p2p` の移植で、外部の開発者が自分の
     正規化し、最上位グレードをイベント級とする
   - 556 緊急地震速報（警報） (`parse_eews`): 同一視キー
     (base_key) は Node 版・他経路と完全に一致させる
+  - 9611 地震感知情報 (`parse_userquake_evaluations`): ユーザ
+    報告の集計評価をエピソード単位 (同一視キー
+    `9611:<started_at>`、最新報へ統合) に変換する。地域別の
+    confidence の -1 (判定不能センチネル) は None へ正規化し、
+    地域名は P2PQuake 公式の EPSP 地域コード表
+    (p2pquake/epsp-specifications の epsp-area.csv、369 件)
+    から引く。計器観測ではなくユーザ報告である点に注意
   - 形式の壊れた応答は「成功・0件」に化けさせず例外にする
     (判断記録 37)
 - HTTP 取得 (`source`): `fetch_p2p_history(code, limit, offset=0)`
@@ -20,7 +27,8 @@ Node 版 `aegis-lib-p2p` の移植で、外部の開発者が自分の
   (`fetch_json_with_retry` / `HttpError`) の正の置き場は
   Node 版と同じく本パッケージ (aegis-lib-foreign-py /
   aegis-lib-wolfx-py は同じ作法の複製を同梱)
-- 型 (`types`): `QuakeDraft` / `EewDraft` / `TsunamiDraft` 等
+- 型 (`types`): `QuakeDraft` / `EewDraft` / `TsunamiDraft` /
+  `UserquakeDraft` 等
   (dataclass。属性は snake_case、`to_dict()` が Node 版と同一の
   camelCase 辞書を返す)
 
