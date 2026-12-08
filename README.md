@@ -3,7 +3,7 @@
 P2P地震情報 経路の取り込みライブラリの Python 版。
 Node 版 `aegis-lib-p2p` の移植で、外部の開発者が自分の
 プログラムへ解析処理を組み込めるよう、両言語で同じ挙動を
-提供する (二言語方針は `../SPLIT-PLAN.md` 参照)。
+提供する (二言語方針は `https://github.com/aegis-app/aegis-lib-core/blob/main/SPLIT-PLAN.md` 参照)。
 
 - 変換 (`convert`): P2P 履歴 JSON を下書きへ変換する
   - 551 地震情報 (`parse_quakes`): 複数報をグルーピングして
